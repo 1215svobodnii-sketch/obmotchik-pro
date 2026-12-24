@@ -1,0 +1,38 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+          channel: "stable"
+
+      - name: Install Flet
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build APK
+        run: |
+          flet build apk --project "ObmotchikPro" --product "Обмотчик PRO" --org "ru.obmotchik.pro"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Obmotchik-PRO-APK
+          path: build/apk/*.apk
